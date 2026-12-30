@@ -144,6 +144,10 @@ this parameter defaults to
 calculations, we also present code for computing the complex impedance using `std::complex<double>`
 as the value type :
 
+When working with quantities without streaming them, include [headerref boost/units/quantity.hpp]
+alongside the relevant unit headers (for example, [headerref boost/units/systems/si/length.hpp]).
+The quantity I/O header includes it transitively, but is not required for computations alone.
+
 [import ../example/tutorial.cpp]
 
 [tutorial_code]
