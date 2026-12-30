@@ -283,6 +283,31 @@ There are two distinct types of systems that can be envisioned:
   correctness of this equation, the constant, C, must be expressed in nautical miles per foot^(1/2),
   mixing two distinct base units of length.
 
+When constructing a unit, ensure that its system can represent all the
+dimensions of the unit. For example, `degree::system` contains an angle base
+unit but no time base unit, so it is not a suitable system for
+`angular_velocity_dimension`. Manually pairing them can compile, but the
+resulting conversions may be incorrect.
+
+Instead, compose the desired unit from the existing units. The
+[___divide_typeof_helper] metafunction can deduce the type of degrees per
+second, including both its angle and time base units:
+
+    #include <boost/units/systems/si.hpp>
+    #include <boost/units/systems/angle/degrees.hpp>
+    #include <boost/units/quantity.hpp>
+    #include <cassert>
+    #include <cmath>
+
+    int main()
+    {
+        using namespace boost::units;
+        typedef divide_typeof_helper<degree::plane_angle, si::time>::type degree_per_second;
+        quantity<degree_per_second> source(30.0 * degree::degrees / si::seconds);
+        quantity<si::angular_velocity> target(source);
+        assert(std::abs(target.value() - 0.5235987756) < 1e-9);
+    }
+
 Units are implemented by the [___unit] template class defined in [headerref boost/units/unit.hpp] :
 
     template<class Dim,class System> class unit;
